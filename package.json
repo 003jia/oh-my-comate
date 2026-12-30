@@ -7,7 +7,7 @@
     "node": ">=22.19.0"
   },
   "scripts": {
-    "test": "node --test tools/read/*.test.mjs skill-invocation/*.test.mjs",
+    "test": "node --test tools/read/*.test.mjs tools/bash/*.test.mjs skill-invocation/*.test.mjs",
     "check": "bash scripts/omc.command check",
     "build": "bash scripts/omc.command build",
     "verify": "bash scripts/omc.command verify",
