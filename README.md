@@ -10,8 +10,11 @@ oh-my-comate 为 iDev 内置的 Comate 提供 Read 文本分页和 Skill 按需�
 
 | 模块 | 行为 |
 | --- | --- |
-| [工具 · Read](tools/read/) | 每页最多返回 64 KiB UTF-8 文本，含行号和元数据。跨页时返回实际截止行号和下一次续读位置，超长单行可按列续读。 |
+| [工具 · Read](tools/read/) | 每次最多返回 48 KiB UTF-8 文本，行号和元数据计入预算。跨页时提供下一行和列号，超长单行也可续读。 |
+| [工具 · Bash](tools/bash/) | 拒绝固定 `sleep` 前缀，支持 `timeout_ms` 限时终止，并提供 `WaitTask` 等待后台命令。 |
 | [Skill 调用](skill-invocation/) | 每次提问按匹配度推荐 0～3 个可见技能，支持主动搜索和按名称读取正文。文件变化时刷新目录缓存。 |
+
+这些模块在本机的独立 Agent 副本里运行。只在插件市场安装仓库或把它放进插件目录，不会替换内置 Read 或改变系统提示词。需要使用下方启动器才能启用这些优化。
 
 独立安装包只启用 Read 分页。需要同时启用 Skill 推荐时，请使用下方的[源码启动方式](#从源码启动-read-和-skill-推荐)。只在插件市场安装仓库或复制到插件目录不会启用这两项优化。
 
@@ -56,6 +59,11 @@ v1.0.0 的 `安装.command` 未经 Developer ID 签名和 Apple 公证。若弹�
 
 - **切回原版**　退出分页版，从原 iDev 图标启动。iDev 升级后如校验失败，请先使用原版，等待匹配的补丁。
 - **卸载**　保存工作并退出分页版，在安装目录双击 **卸载.command**，输入 `REMOVE` 并回车。整个安装目录会移到废纸篓，请勿把项目放在其中。卸载会保留 `~/.comate` 和 `~/Library/Application Support/iDev-Comate-Read64/`。
+| [工具 · Read](tools/read/) | 每次最多返回 48 KiB UTF-8 文本，行号和元数据计入预算。跨页时提供下一行和列号，超长单行也可续读。 |
+| [工具 · Bash](tools/bash/) | 拒绝固定 `sleep` 前缀，支持 `timeout_ms` 限时终止，并提供 `WaitTask` 等待后台命令。 |
+| [Skill 调用](skill-invocation/) | 每次提问按匹配度推荐 0～3 个可见技能，支持主动搜索和按名称读取正文。文件变化时刷新目录缓存。 |
+
+这些模块在本机的独立 Agent 副本里运行。只在插件市场安装仓库或把它放进插件目录，不会替换内置 Read 或改变系统提示词。需要使用下方启动器才能启用这些优化。
 
 ## 从源码启动 Read 和 Skill 推荐
 
@@ -98,6 +106,7 @@ npm start         # 在独立 iDev 窗口中加载本地 Agent
 ```
 oh-my-comate/
 ├── tools/read/       # Read 分页逻辑、差异补丁和验证脚本
+├── tools/bash/       # Bash sleep 拦截、timeout_ms 和 WaitTask 实现与验证
 ├── skill-invocation/ # Skill 推荐、搜索、缓存和文件监听
 ├── scripts/          # 组合构建入口、校验清单和启动器
 ├── package.json      # 本地测试和构建命令
