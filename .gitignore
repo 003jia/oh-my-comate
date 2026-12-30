@@ -1,0 +1,24 @@
+# OS
+.DS_Store
+Thumbs.db
+
+# Comate local config / state (not committed)
+.comate/plugin-local.json
+.comate/*.local.md
+.comate/*.local.json
+.comate/*-settings.json
+
+# Local secrets / environment
+.env
+.env.*
+
+# Dependencies & caches
+node_modules/
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Logs & temp
+*.log
+*.tmp

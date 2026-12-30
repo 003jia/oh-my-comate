@@ -1,0 +1,11 @@
+{
+  "name": "oh-my-comate",
+  "version": "0.1.0",
+  "description": "Personal Comate plugin.",
+  "author": {
+    "name": "ClauBloom",
+    "email": "clau@claubloom.com"
+  },
+  "repository": "https://github.com/ClauBloom/oh-my-comate.git",
+  "keywords": ["comate", "plugin"]
+}
