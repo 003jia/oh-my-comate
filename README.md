@@ -1,17 +1,51 @@
 # oh-my-comate
 
-一个用于修改部分 Comate 实现的 Comate 插件。目标是**深度优化 Comate 的 Agent 设计**，让 Comate 在**工具设计、记忆设计、上下文管理**等方面得到全面优化。
+oh-my-comate 为 iDev 内置的 Comate 提供 Read 文本分页和 Skill 按需推荐。两项优化都使用本机 Agent 的独立副本，保留原版 iDev。
+
+**[下载 Read64 独立安装包 · macOS v1.0.0](tools/read/releases/Comate-Read64-macOS-1.0.0.zip?raw=true)** · [SHA-256 校验文件](tools/read/releases/Comate-Read64-macOS-1.0.0.zip.sha256?raw=true) · [随包说明](tools/read/macos/使用说明.txt)
 
 ## 已实现的运行时优化
 
 | 模块 | 行为 |
 | --- | --- |
-| [工具 · Read](tools/read/) | 每次最多返回 48 KiB UTF-8 文本，行号和元数据计入预算。跨页时提供下一行和列号，超长单行也可续读。 |
+| [工具 · Read](tools/read/) | 每页最多返回 64 KiB UTF-8 文本，含行号和元数据。跨页时返回实际截止行号和下一次续读位置，超长单行可按列续读。 |
 | [Skill 调用](skill-invocation/) | 每次提问按匹配度推荐 0～3 个可见技能，支持主动搜索和按名称读取正文。文件变化时刷新目录缓存。 |
 
-这两个模块在本机的独立 Agent 副本里运行。只在插件市场安装仓库或把它放进插件目录，不会替换内置 Read 或改变系统提示词。需要使用下方启动器才能启用两项优化。
+独立安装包只启用 Read 分页。需要同时启用 Skill 推荐时，请使用下方的[源码启动方式](#从源码启动-read-和-skill-推荐)。只在插件市场安装仓库或复制到插件目录不会启用这两项优化。
 
-### 在 macOS 上使用
+## 安装和使用 Read64
+
+**适用版本**　macOS 上的 iDev 4.6.2 和内置 Comate 4.13.4。已在 Apple 芯片 Mac 验证。安装器使用 iDev 自带的 Node.js，无需另装 Node.js、npm 或使用管理员权限。版本或关键文件不匹配时会停止安装。
+
+### 安装与启动
+
+1. 下载上方的 ZIP 和校验文件，放在同一目录。建议在该目录打开终端运行 `shasum -a 256 -c Comate-Read64-macOS-1.0.0.zip.sha256`，确认显示 `OK`。脚本未经 Apple 签名或公证，请核实来源后运行。
+2. 完整解压 ZIP，保留 `payload` 目录。双击 **安装.command**，等待离线验证通过。iDev 装在其他位置时，请参照[自定义路径说明](tools/read/macos/使用说明.txt)。
+3. 在 Finder 按 `⌘⇧G`，输入 `~/Applications/Comate Read64/`，双击 **启动 iDev Read64.command**。首次使用可能需要登录。
+
+**每次使用分页版都要从这个入口启动。** 原版图标和已经打开的窗口仍使用原版。分页版使用独立的编辑器配置和守护进程，部分 Comate 用户数据可能共享。
+
+### 在会话里验证分页
+
+在安装目录双击 **验证安装.command** 可重新运行离线检查。要确认当前窗口实际用了分页版，请用该窗口打开解压出的 `示例` 文件夹，在新会话中发送以下请求。
+
+> 只用 Read 读取当前工作区的 Read64-sample.txt，不要用 Bash。第一次只传 file_path，报告返回的 status、endLine 和 next。第二次在同一路径上原样传入 next 的全部字段，报告 startLine、endLine 和 eof。不要输出正文。
+
+在工具调用记录中核对原始返回。包内未修改的 1,000 行样例应有以下结果。
+
+| 调用 | 预期结果 |
+| --- | --- |
+| 第一次 | `status=partial`，已读至第 653 行，`next={"offset":654}` |
+| 第二次 | 第 654 至 1,000 行，`eof=true` |
+
+日常使用时可直接要求 Comate「用 Read 读取指定文件，遇到 partial 按 next 续读」。超长单行的 `next` 可能包含 `column`，续读时要一并传入。原有的 5 MiB 文件输入上限和访问审批仍然生效。模型也可能选择 Bash，`cat` 或 `sed` 读取不会触发 Read 分页。
+
+### 回退与卸载
+
+- **切回原版**　退出分页版，从原 iDev 图标启动。iDev 升级后如校验失败，请先使用原版，等待匹配的补丁。
+- **卸载**　保存工作并退出分页版，在安装目录双击 **卸载.command**，输入 `REMOVE` 并回车。整个安装目录会移到废纸篓，请勿把项目放在其中。卸载会保留 `~/.comate` 和 `~/Library/Application Support/iDev-Comate-Read64/`。
+
+## 从源码启动 Read 和 Skill 推荐
 
 已验证 iDev 4.6.2、Comate 4.13.4、Agent 0.2.1 和 SDK 0.1.0 的 V12 路径。需要 Node.js 22.19 或更高版本、npm、patch 和 shasum。无需安装 npm 依赖。
 
