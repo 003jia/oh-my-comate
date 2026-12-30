@@ -22,3 +22,9 @@ venv/
 # Logs & temp
 *.log
 *.tmp
+
+# Private Agent copies and build scratch directories
+.local/
+.local-watch/
+*.rej
+*.orig

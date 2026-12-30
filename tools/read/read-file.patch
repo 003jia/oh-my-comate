@@ -1,0 +1,50 @@
+--- read-file.js
++++ read-file.js
+@@ -8 +8 @@
+-import { computeComateLineRange, formatComateFileSize, renderComateReadFileOutput, splitComateLines, } from './file-text.js';
++import { computeComateLineRange, formatComateFileSize, splitComateLines, } from './file-text.js';
+@@ -9,0 +10,2 @@
++import {renderReadPage} from './read-page.js';
++
+@@ -14,0 +17,6 @@
++    for (const key of ['offset', 'limit', 'column']) {
++        if (args[key] !== undefined && (!Number.isSafeInteger(Number(args[key])) || Number(args[key]) < 1)) {
++            return {ok: false, error: key + ' must be a positive integer (one-based).'};
++        }
++    }
++    const column = readComateNumberArgument(args, 'column');
+@@ -20,0 +29 @@
++            column,
+@@ -30,4 +39 @@
+- * The text half is the kernel's payload — numbered lines wrapped in `<file>`
+- * with a `<metadata>` line, degrading to a preview past 48KB and to a refusal
+- * past 256KB. Validation order is argument, approval, existence, size, because
+- * each step's message teaches the model a different retry.
++ * Text results carry the next unread position. Keep the host approval and snapshot checks.
+@@ -39 +45 @@
+-            return comateErrorResult(missingParameterMessage(parsed.missing));
++            return comateErrorResult(parsed.error ?? missingParameterMessage(parsed.missing));
+@@ -77,0 +84,18 @@
++        if (extname(absolutePath).toLowerCase() !== '.xlsx') {
++            const result = renderReadPage(content, parsed.input);
++            if (result.error) {
++                return comateErrorResult(result.error);
++            }
++            if (result.metadata.status !== 'eof' || content === '') {
++                fileConsistencyFor(environment).save(absolutePath, content, 'read_file');
++            }
++            const details = {absolutePath, ...result.metadata};
++            const effect = comateFileEffect(absolutePath, 'read');
++            const retry = {offset: offset ?? 1, column: parsed.input.column, limit};
++            return {
++                ...comateTextResult(result.output, details, effect),
++                modelResultFormat: 'text',
++                truncatedMessage: 'Page omitted by context budget. No lines delivered. Retry the same file alone at '
++                    + JSON.stringify(retry) + ' with a smaller limit if needed.',
++            };
++        }
+@@ -81,3 +105 @@
+-        const rendered = extname(absolutePath).toLowerCase() === '.xlsx'
+-            ? renderComateSpreadsheetOutput(content)
+-            : renderComateReadFileOutput(content, range.startLine, range.endLine);
++        const rendered = renderComateSpreadsheetOutput(content);
