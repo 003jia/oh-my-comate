@@ -1,0 +1,27 @@
+{
+  "name": "oh-my-comate",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "bin": {
+    "omc-harness": "./bin/omc-harness.mjs"
+  },
+  "engines": {
+    "node": ">=22.19.0"
+  },
+  "scripts": {
+    "harness": "node harness/cli.mjs",
+    "test": "node --test tools/*.test.mjs tools/read/*.test.mjs tools/bash/*.test.mjs tools/web/*.test.mjs skill-invocation/*.test.mjs harness/*.test.mjs harness/providers/*.test.mjs",
+    "check": "bash scripts/omc.command check",
+    "build": "bash scripts/omc.command build",
+    "verify": "bash scripts/omc.command verify",
+    "verify:plugin": "node scripts/verify-plugin.mjs",
+    "plugin:install": "node scripts/install-plugin.mjs",
+    "verify:events": "bash scripts/omc.command verify-events",
+    "start": "bash scripts/omc.command launch",
+    "package": "node scripts/package.mjs",
+    "version:check": "node scripts/version.mjs check",
+    "version:set": "node scripts/version.mjs set",
+    "version": "node scripts/version.mjs sync"
+  }
+}
